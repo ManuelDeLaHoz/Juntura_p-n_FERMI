@@ -29,20 +29,24 @@
             color: var(--text-color);
             display: flex;
             height: 100vh;
+            height: 100dvh;
             width: 100vw;
             overflow: hidden;
         }
 
         #controls-panel {
-            width: 340px;
+            width: 360px;
+            flex-shrink: 0;
             background-color: var(--panel-bg);
             padding: 1.5rem;
             display: flex;
             flex-direction: column;
-            gap: 1.2rem;
+            gap: 1.1rem;
             box-shadow: 4px 0 15px rgba(0,0,0,0.5);
             z-index: 10;
             position: relative;
+            overflow-y: auto;
+            scrollbar-width: thin;
         }
 
         h1 { font-size: 1.4rem; font-weight: 600; color: var(--accent); margin-bottom: 0.2rem; }
@@ -53,7 +57,7 @@
         #intro-controls, #interactive-controls {
             display: flex;
             flex-direction: column;
-            gap: 1.2rem;
+            gap: 1.1rem;
             flex-grow: 1;
         }
 
@@ -62,62 +66,109 @@
         .control-group { display: flex; flex-direction: column; gap: 0.6rem; }
         label { font-size: 0.9rem; display: flex; justify-content: space-between; }
 
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; background: transparent; }
         input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: var(--accent); cursor: pointer; margin-top: -6px; }
         input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #334155; border-radius: 2px; }
+        input[type=range]::-moz-range-thumb { height: 16px; width: 16px; border: none; border-radius: 50%; background: var(--accent); cursor: pointer; }
+        input[type=range]::-moz-range-track { height: 4px; background: #334155; border-radius: 2px; }
+        .range-scale { display: flex; justify-content: space-between; font-size: 0.72rem; color: #64748b; margin-top: -0.3rem; }
 
-        .cases-grid { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+        .cases-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 
         button {
             background-color: #334155;
             color: var(--text-color);
             border: 1px solid #475569;
-            padding: 0.8rem;
+            padding: 0.7rem;
             border-radius: 6px;
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 600;
+            font-family: inherit;
             transition: all 0.2s ease;
             text-align: center;
+            touch-action: manipulation;
         }
 
         button:hover { background-color: #475569; border-color: var(--accent); }
+        button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
         button.active { background-color: var(--accent); color: #0f172a; border-color: var(--accent); }
         button.primary { background-color: var(--accent); color: #0f172a; border-color: var(--accent); }
         button.primary:hover { background-color: var(--accent-hover); }
         button.secondary { background-color: transparent; border-color: transparent; color: #94a3b8; padding: 0.5rem; font-size: 0.8rem; }
         button.secondary:hover { background-color: rgba(255,255,255,0.05); color: #cbd5e1; }
+        button:disabled { opacity: 0.35; cursor: default; }
+        button:disabled:hover { background-color: #334155; border-color: #475569; }
+
+        .nav-row { display: flex; gap: 8px; }
+        .nav-row button { flex: 1; }
 
         .info-box {
             background-color: rgba(15, 23, 42, 0.5);
             border-radius: 8px;
-            padding: 1.2rem;
+            padding: 1.1rem;
             font-size: 0.9rem;
             line-height: 1.6;
             color: #cbd5e1;
-            flex-grow: 1;
             display: flex;
             flex-direction: column;
         }
+        #intro-controls .info-box { flex-grow: 1; }
 
         /* Animación para el texto de introducción */
         .fade-in { animation: fadeIn 0.5s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        .explanation-text { margin-top: 0.5rem; font-style: italic; color: #94a3b8; }
-        .legend { margin-top: auto; font-size: 0.8rem; color: #94a3b8; display: flex; flex-direction: column; gap: 0.4rem; }
+        .explanation-text { margin-top: 0.4rem; color: #94a3b8; font-size: 0.86rem; line-height: 1.5; }
+        .values { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.75rem; font-size: 0.84rem; margin: 0.4rem 0 0.2rem; }
+        .values span:nth-child(even) { font-family: Consolas, 'Courier New', monospace; font-weight: 700; color: #e2e8f0; text-align: right; }
+        #iv-canvas { width: 100%; height: 120px; display: block; margin: 0.3rem 0 0.2rem; }
+
+        .legend { margin-top: auto; font-size: 0.8rem; color: #94a3b8; display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
         .legend-item { display: flex; align-items: center; gap: 8px; }
-        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
         .dot.elec { background: var(--n-color); }
-        .dot.hole { background: var(--p-color); }
+        .dot.hole { background: transparent; border: 2px solid var(--p-color); }
         .dot.phot { background: var(--photon-color); }
 
-        #simulation-container { flex-grow: 1; position: relative; }
-        canvas { display: block; width: 100%; height: 100%; }
-        
+        #simulation-container { flex-grow: 1; position: relative; min-width: 0; }
+        #sim-canvas { display: block; width: 100%; height: 100%; }
+
         .progress-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
         .p-dot { width: 8px; height: 8px; border-radius: 50%; background: #334155; }
         .p-dot.active { background: var(--accent); }
+        .p-dot.done { background: #0e7490; }
+
+        .credit { font-size: 0.72rem; color: #64748b; text-align: center; }
+
+        /* Pantallas bajas: panel más compacto para que no haya que desplazarlo */
+        @media (max-height: 820px) {
+            #controls-panel { padding: 1rem 1.25rem; gap: 0.7rem; }
+            #interactive-controls { gap: 0.7rem; }
+            h1 { font-size: 1.25rem; }
+            h3 { margin-bottom: 0.3rem; }
+            .control-group { gap: 0.4rem; }
+            .cases-grid button { padding: 0.45rem 0.4rem; font-size: 0.8rem; }
+            .info-box { padding: 0.7rem 0.85rem; line-height: 1.45; }
+            #iv-canvas { height: 84px; }
+            .values { font-size: 0.78rem; margin: 0.2rem 0; }
+            .explanation-text { font-size: 0.78rem; line-height: 1.4; }
+            .legend { font-size: 0.74rem; gap: 0.25rem; }
+            button.secondary { padding: 0.3rem; }
+        }
+
+        @media (max-height: 700px) {
+            h2, .credit { display: none; }
+            #iv-canvas { height: 70px; }
+        }
+
+        /* Celular y tablet vertical: el diagrama queda fijo arriba y el panel se desplaza debajo */
+        @media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+            body { flex-direction: column; height: auto; overflow: visible; }
+            #simulation-container { order: 0; position: sticky; top: 0; z-index: 20; height: 48vh; height: 48dvh; flex: none; background: var(--bg-color); box-shadow: 0 6px 16px rgba(0,0,0,0.5); }
+            #controls-panel { order: 1; width: 100%; overflow: visible; box-shadow: none; }
+            #intro-controls .info-box { min-height: 12rem; }
+        }
     </style>
 </head>
 <body>
@@ -125,19 +176,21 @@
     <aside id="controls-panel">
         <div>
             <h1>Juntura p-n</h1>
-            <h2>Simulador de Bandgap</h2>
+            <h2>Diagrama de bandas paso a paso</h2>
         </div>
 
         <div id="intro-controls">
-            <div class="info-box" style="justify-content: center;">
-                <div class="progress-dots" id="intro-progress">
-                    </div>
-                <div id="intro-title" style="font-weight: bold; color: var(--accent); font-size: 1.1rem; margin-bottom: 10px;" class="fade-in">Bienvenido</div>
-                <div id="intro-text" class="fade-in">Vamos a construir el diagrama de una juntura p-n paso a paso para entender de dónde vienen estas líneas y por qué son importantes.</div>
+            <div class="info-box">
+                <div class="progress-dots" id="intro-progress"></div>
+                <div id="intro-title" style="font-weight: bold; color: var(--accent); font-size: 1.1rem; margin-bottom: 10px;" class="fade-in"></div>
+                <div id="intro-text" class="fade-in"></div>
             </div>
-            
-            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
-                <button class="primary" id="btn-next-intro" onclick="nextIntroStep()">Comenzar</button>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="nav-row">
+                    <button id="btn-prev-intro" onclick="prevIntroStep()">← Anterior</button>
+                    <button class="primary" id="btn-next-intro" onclick="nextIntroStep()">Comenzar</button>
+                </div>
                 <button class="secondary" onclick="skipIntro()">Saltar explicación e ir al simulador</button>
             </div>
         </div>
@@ -146,48 +199,59 @@
             <div class="control-group">
                 <h3>Casos de Estudio</h3>
                 <div class="cases-grid">
-                    <button id="btn-eq" onclick="setCase('eq', 0)">1. Equilibrio Térmico (0V)</button>
-                    <button id="btn-low" onclick="setCase('low', 0.4)">2. Baja Inyección (~0.4V)</button>
-                    <button id="btn-high" onclick="setCase('high', 0.9)">3. Emisión LED (>0.8V)</button>
+                    <button id="btn-rev" onclick="setCase('rev', -1)">Inversa (−1 V)</button>
+                    <button id="btn-eq" onclick="setCase('eq', 0)">Equilibrio (0 V)</button>
+                    <button id="btn-low" onclick="setCase('low', 0.4)">Baja inyección (0.4 V)</button>
+                    <button id="btn-high" onclick="setCase('high', 0.9)">Emisión LED (0.9 V)</button>
                 </div>
             </div>
 
             <div class="control-group">
-                <label>
-                    <span>Control Manual (V)</span>
+                <label for="voltage-slider">
+                    <span>Voltaje aplicado V</span>
                     <span id="volt-val" style="color: var(--accent); font-weight: bold;">0.00 V</span>
                 </label>
-                <input type="range" id="voltage-slider" min="0" max="1" step="0.01" value="0">
+                <input type="range" id="voltage-slider" min="-1" max="1.1" step="0.01" value="0">
+                <div class="range-scale"><span>−1 V (inversa)</span><span>0</span><span>+1.1 V (directa)</span></div>
             </div>
 
             <div class="info-box">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span>Corriente (I):</span>
                     <span id="current-val" style="font-size: 1.1rem; color: #4ade80; font-weight: bold;">0.00 mA</span>
                 </div>
-                <hr style="border: 0; border-top: 1px solid #334155; margin: 5px 0 10px 0;">
-                <div id="explanation-title" style="font-weight: bold; color: var(--accent);">Equilibrio Térmico</div>
-                <div id="explanation-text" class="explanation-text">
-                    Los niveles de Fermi son continuos. Corriente neta = 0.
+                <canvas id="iv-canvas" aria-label="Curva corriente-voltaje del diodo con el punto de operación"></canvas>
+                <div class="values">
+                    <span>Barrera q(V<sub>bi</sub> − V)</span><span id="val-barrier">1.20 eV</span>
+                    <span>E<sub>Fn</sub> − E<sub>Fp</sub> = qV</span><span id="val-split">0.00 eV</span>
+                    <span>Ancho de deplexión</span><span id="val-width">100 %</span>
                 </div>
+                <hr style="border: 0; border-top: 1px solid #334155; margin: 6px 0 8px 0;">
+                <div id="explanation-title" style="font-weight: bold; color: var(--accent);">Equilibrio Térmico</div>
+                <div id="explanation-text" class="explanation-text"></div>
             </div>
 
             <div class="legend">
-                <div class="legend-item"><span class="dot elec"></span> Electrón (e-)</div>
-                <div class="legend-item"><span class="dot hole"></span> Hueco (h+)</div>
-                <div class="legend-item"><span class="dot phot" style="border-radius: 0; height: 4px;"></span> Fotón (Emisión)</div>
-                <div class="legend-item"><span style="display:inline-block; width:15px; border-bottom: 2px dashed var(--fermi-color);"></span> Nivel de Fermi (Ef)</div>
+                <div class="legend-item"><span class="dot elec"></span> Electrón (e⁻)</div>
+                <div class="legend-item"><span class="dot hole"></span> Hueco (h⁺)</div>
+                <div class="legend-item"><span class="dot phot" style="border-radius: 0; height: 4px;"></span><span>Fotón (hν ≈ E<sub>g</sub>)</span></div>
+                <div class="legend-item"><span style="display:inline-block; width:15px; border-bottom: 2px dashed var(--fermi-color);"></span> Nivel de Fermi</div>
             </div>
+
+            <button class="secondary" onclick="restartIntro()">📖 Ver la explicación otra vez</button>
+            <div class="credit">Valores didácticos (E<sub>g</sub> = 1.42 eV, V<sub>bi</sub> = 1.2 V); la corriente está a escala.</div>
         </div>
     </aside>
 
     <main id="simulation-container">
-        <canvas id="sim-canvas"></canvas>
+        <canvas id="sim-canvas" aria-label="Diagrama de bandas de la juntura p-n"></canvas>
     </main>
 
     <script>
         const canvas = document.getElementById('sim-canvas');
         const ctx = canvas.getContext('2d');
+        const ivCanvas = document.getElementById('iv-canvas');
+        const ivCtx = ivCanvas.getContext('2d');
         const slider = document.getElementById('voltage-slider');
         const voltValDisplay = document.getElementById('volt-val');
         const currentValDisplay = document.getElementById('current-val');
@@ -198,58 +262,85 @@
         const introTitle = document.getElementById('intro-title');
         const introText = document.getElementById('intro-text');
         const btnNextIntro = document.getElementById('btn-next-intro');
+        const btnPrevIntro = document.getElementById('btn-prev-intro');
         const introProgress = document.getElementById('intro-progress');
 
-        let width, height;
-        let voltage = 0; 
-        let particles = [];
+        /* ---------- Modelo físico (valores didácticos) ----------
+           Energías en eV, con E = 0 en el nivel de Fermi del lado p.
+           Lado p: Ev = −0.10 → Ec = Ev + Eg.  Lado n: Ec − EFn = 0.12.
+           ⇒ qVbi = Eg − 0.10 − 0.12 = 1.20 eV. Con voltaje V, el lado n sube qV. */
+        const EG = 1.42, VBI = 1.20, EV_P = -0.10, EC_P = EV_P + EG;
+        const E_TOP = 1.62;   // borde superior fijo del rango de energía (para que se vea moverse el lado n)
+        const V_MIN = -1, V_MAX = 1.1;
+
+        const Is = 0.01;                                   // mA (escala didáctica)
+        const currentOf = v => Is * (Math.exp(v * 6.5) - 1);  // I = Is(e^{V/V₀} − 1)
+
+        let width = 0, height = 0, dpr = 1;
+        let voltage = 0;        // voltaje elegido
+        let shownV = 0;         // voltaje dibujado (se acerca suavemente al elegido)
+        let particles = [];     // portadores inyectados / recombinándose
+        let majority = [];      // portadores mayoritarios en reposo
         let photons = [];
-        
+        let flashes = [];
+        let spawnAccE = 0, spawnAccH = 0, spawnAccRev = 0;
+        let time = 0;
+
         // Estado de la aplicación
         let appMode = 'intro'; // 'intro' o 'interactive'
         let currentIntroStep = 0;
 
-        // Base de datos de los pasos de la introducción
+        // Pasos de la introducción. "show" = desde qué paso aparece cada elemento; "v" = voltaje que se muestra.
         const introSequence = [
-            { title: "El Lienzo en Blanco", text: "Antes de unir los materiales, imaginemos el espacio donde ocurrirá la física. Vamos a construir el diagrama paso a paso." },
-            { title: "1. Regiones p y n", text: "Primero tenemos dos semiconductores dopados. El tipo 'p' (rojo) tiene un exceso de huecos (cargas positivas). El tipo 'n' (azul) tiene exceso de electrones (cargas negativas)." },
-            { title: "2. Zona de Deplexión", text: "Al unirlos físicamente, los electrones y huecos cercanos a la frontera se atraen y se anulan mutuamente. Esto crea una 'zona muerta' en el centro, vacía de cargas móviles, llamada Zona de Deplexión." },
-            { title: "3. Bandas de Energía", text: "Los electrones habitan en niveles de energía. La línea inferior (Ev) es la Banda de Valencia, casi llena. La superior (Ec) es la Banda de Conducción, libre para moverse. El espacio entre ellas es el 'Bandgap' (Eg), una zona prohibida." },
-            { title: "4. El Nivel de Fermi", text: "La línea punteada es el Nivel de Fermi (Ef). Representa la probabilidad estadística de encontrar electrones. Una ley fundamental dicta que, en equilibrio (sin baterías conectadas), Ef DEBE ser una línea recta y horizontal en todo el material." },
-            { title: "5. La Barrera de Potencial", text: "Para mantener el Nivel de Fermi recto, las bandas de energía se ven obligadas a curvarse en la zona de deplexión. Esta curva crea una 'colina' o Barrera de Energía. Los electrones del lado 'n' no tienen suficiente energía para subirla, bloqueando la corriente." },
-            { title: "¡Listo para experimentar!", text: "Ahora que conoces las partes, veamos qué pasa cuando aplicamos un voltaje y empujamos las bandas. ¡Entrando al simulador interactivo!" }
+            { title: "Bienvenido", text: "Vamos a construir, paso a paso, el diagrama de bandas de una juntura p-n para entender por qué conduce en un solo sentido y por qué un LED emite luz. En el diagrama, el eje vertical es la energía del electrón y el horizontal, la posición." },
+            { title: "1. Regiones p y n", text: "Tenemos dos trozos de semiconductor dopado. El tipo 'p' (rojo) tiene muchos huecos libres (cargas positivas). El tipo 'n' (azul) tiene muchos electrones libres (cargas negativas)." },
+            { title: "2. Zona de Deplexión", text: "Al unirlos, los electrones del lado n se difunden hacia el p y se recombinan con huecos (y al revés). Cerca de la unión quedan solo los iones fijos: negativos (⊖) en el lado p y positivos (⊕) en el n. Esa carga crea un campo eléctrico ℰ que frena la difusión. Esta franja sin cargas libres es la Zona de Deplexión." },
+            { title: "3. Bandas de Energía", text: "Los electrones libres se mueven en la Banda de Conducción (Ec); los huecos, en la Banda de Valencia (Ev). Entre ambas está la banda prohibida o 'bandgap' (Eg): un electrón que cae de Ec a Ev libera esa energía." },
+            { title: "4. El Nivel de Fermi", text: "El Nivel de Fermi (Ef) indica hasta dónde están ocupados los estados. En el lado p está cerca de Ev (hay muchos huecos) y en el lado n cerca de Ec (hay muchos electrones). Una ley fundamental: en equilibrio, Ef es UNA sola línea horizontal en todo el material." },
+            { title: "5. La Barrera de Potencial", text: "Para que Ef quede recto, las bandas del lado n bajan y se curvan dentro de la zona de deplexión. Esa 'colina' mide qVbi (aquí 1.2 eV). Los electrones del lado n no tienen energía para subirla, así que la corriente neta es cero." },
+            { title: "6. Aplicar voltaje directo", text: "Conectamos una batería con + al lado p. El voltaje sube las bandas del lado n en qV: la barrera baja a q(Vbi − V) y la zona de deplexión se angosta. Además, el nivel de Fermi se separa en dos cuasi-niveles, EFn y EFp, distanciados exactamente qV." },
+            { title: "7. Recombinación: ¡luz!", text: "Con la barrera baja, muchos electrones la superan y llegan al lado p (y huecos al lado n). Allí se recombinan: el electrón cae de Ec a Ev y libera la diferencia como un fotón de energía hν ≈ Eg. Así funciona un LED." },
+            { title: "¡Listo para experimentar!", text: "En el simulador puedes aplicar polarización inversa, equilibrio o directa. Observa cómo cambian la barrera, la separación de los niveles de Fermi, el ancho de la zona de deplexión y la curva I–V." }
         ];
+        const SHOW = { regions: 1, depletion: 2, bands: 3, fermi: 4, barrier: 5, bias: 6, carriers: 7 };
 
-        // Inicializar puntitos de progreso
-        for(let i=0; i<introSequence.length; i++) {
-            let dot = document.createElement('div');
+        // Puntos de progreso
+        for (let i = 0; i < introSequence.length; i++) {
+            const dot = document.createElement('div');
             dot.className = 'p-dot';
-            if(i===0) dot.classList.add('active');
             introProgress.appendChild(dot);
         }
 
-        const caseExplanations = {
-            'eq': { title: "Equilibrio Térmico", text: "Los niveles de Fermi son continuos. La gran barrera de energía impide que los electrones crucen. Corriente neta = 0." },
-            'low': { title: "Baja Inyección (Forward Bias)", text: "Aplicamos voltaje positivo al lado p. La barrera de energía disminuye. Los niveles de Fermi se separan, permitiendo que algunos electrones suban la colina." },
-            'high': { title: "Emisión LED (>0.8V)", text: "La barrera colapsa drásticamente. Hay una difusión masiva de electrones cayendo al lado p, donde se recombinan con huecos, liberando su energía extra como luz (fotones)." },
-            'manual': { title: "Control Manual", text: "Ajustando el voltaje manualmente. Observa cómo el nivel de Fermi del lado n sube empujado por el voltaje, aplanando la barrera." }
-        };
-
-        function resizeCanvas() {
-            const container = document.getElementById('simulation-container');
-            width = container.clientWidth;
-            height = container.clientHeight;
-            canvas.width = width;
-            canvas.height = height;
+        function caseFor(v) {
+            if (v < -0.05) return { id: 'rev', title: "Polarización Inversa", text: "El voltaje baja el lado n: la barrera crece a q(Vbi + |V|) y la zona de deplexión se ensancha. Casi ningún portador puede cruzar; solo circula una corriente de saturación diminuta, de portadores minoritarios que 'ruedan' por la barrera." };
+            if (v <= 0.05) return { id: 'eq', title: "Equilibrio Térmico", text: "Un solo nivel de Fermi, recto y horizontal. La barrera qVbi frena la difusión de electrones y huecos: la corriente neta es 0." };
+            if (v < 0.6) return { id: 'low', title: "Baja Inyección (polarización directa)", text: "El lado n sube en qV: la barrera baja a q(Vbi − V) y los niveles de Fermi se separan en qV. Solo unos pocos portadores tienen energía para cruzar: la corriente crece exponencialmente, pero todavía es pequeña." };
+            return { id: 'high', title: "Emisión LED (alta inyección)", text: "La barrera es baja y muchos electrones cruzan al lado p (y huecos al n). Al recombinarse, el electrón cae de Ec a Ev y emite un fotón con hν ≈ Eg = 1.42 eV (≈ 870 nm, infrarrojo cercano)." };
         }
 
+        /* ---------- Tamaño de los canvas (nítidos en pantallas HiDPI) ---------- */
+        function resizeCanvas() {
+            const container = document.getElementById('simulation-container');
+            dpr = window.devicePixelRatio || 1;
+            width = container.clientWidth;
+            height = container.clientHeight;
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ivCanvas.width = Math.round(ivCanvas.clientWidth * dpr);
+            ivCanvas.height = Math.round(ivCanvas.clientHeight * dpr);
+            drawIV();
+        }
         window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(resizeCanvas);
+            ro.observe(document.getElementById('simulation-container'));
+            ro.observe(ivCanvas);
+        }
 
-        // ---- Lógica de Introducción ----
+        /* ---------- Introducción ---------- */
         function triggerAnimation(element) {
             element.classList.remove('fade-in');
-            void element.offsetWidth; // Trigger reflow
+            void element.offsetWidth; // reinicia la animación
             element.classList.add('fade-in');
         }
 
@@ -260,64 +351,68 @@
             triggerAnimation(introTitle);
             triggerAnimation(introText);
 
-            // Actualizar puntos
-            const dots = document.querySelectorAll('.p-dot');
-            dots.forEach((dot, index) => {
+            document.querySelectorAll('.p-dot').forEach((dot, index) => {
                 dot.classList.toggle('active', index === currentIntroStep);
+                dot.classList.toggle('done', index < currentIntroStep);
             });
 
-            if (currentIntroStep === introSequence.length - 1) {
-                btnNextIntro.innerText = "Ir al Simulador";
-            } else if (currentIntroStep === 0) {
-                btnNextIntro.innerText = "Siguiente Paso";
-            }
+            btnPrevIntro.disabled = currentIntroStep === 0;
+            if (currentIntroStep === 0) btnNextIntro.innerText = "Comenzar";
+            else if (currentIntroStep === introSequence.length - 1) btnNextIntro.innerText = "Ir al Simulador";
+            else btnNextIntro.innerText = "Siguiente →";
+
+            // En la intro el voltaje lo decide el paso
+            voltage = currentIntroStep >= SHOW.bias ? 0.9 : 0;
+            if (currentIntroStep < SHOW.carriers) { particles = []; photons = []; flashes = []; }
         }
 
         function nextIntroStep() {
-            if (currentIntroStep < introSequence.length - 1) {
-                currentIntroStep++;
-                updateIntroUI();
-            } else {
-                skipIntro();
-            }
+            if (currentIntroStep < introSequence.length - 1) { currentIntroStep++; updateIntroUI(); }
+            else skipIntro();
+        }
+        function prevIntroStep() {
+            if (currentIntroStep > 0) { currentIntroStep--; updateIntroUI(); }
         }
 
         function skipIntro() {
             appMode = 'interactive';
             document.getElementById('intro-controls').style.display = 'none';
             document.getElementById('interactive-controls').style.display = 'flex';
+            resizeCanvas();
             setCase('eq', 0); // Iniciar simulador en equilibrio
         }
 
-        // ---- Lógica del Simulador Interactivo ----
-        function updatePhysics(v, isManual = false) {
-            voltage = v;
-            voltValDisplay.innerText = voltage.toFixed(2) + ' V';
-            const Is = 0.01; 
-            const current = Is * (Math.exp(voltage * 6.5) - 1); 
-            currentValDisplay.innerText = current.toFixed(2) + ' mA';
-
-            if (isManual) {
-                updateExplanation('manual');
-                clearButtonHighlights();
-            }
+        function restartIntro() {
+            appMode = 'intro';
+            currentIntroStep = 0;
+            document.getElementById('interactive-controls').style.display = 'none';
+            document.getElementById('intro-controls').style.display = 'flex';
+            updateIntroUI();
         }
 
-        function updateExplanation(caseId) {
-            expTitle.innerText = caseExplanations[caseId].title;
-            expText.innerText = caseExplanations[caseId].text;
+        /* ---------- Simulador interactivo ---------- */
+        function updatePhysics(v, fromSlider = false) {
+            voltage = v;
+            voltValDisplay.innerText = (v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + ' V';
+            const I = currentOf(v);
+            currentValDisplay.innerText = Math.abs(I) < 0.005 && I < 0 ? '≈ −0.01 mA' : (I < 0 ? '−' : '') + Math.abs(I).toFixed(2) + ' mA';
+            document.getElementById('val-barrier').innerText = (VBI - v).toFixed(2) + ' eV';
+            document.getElementById('val-split').innerText = (v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + ' eV';
+            document.getElementById('val-width').innerText = Math.round(depletionFactor(v) * 100) + ' %';
+            const c = caseFor(v);
+            expTitle.innerText = c.title;
+            expText.innerText = c.text;
+            if (fromSlider) clearButtonHighlights();
+            drawIV();
         }
 
         function clearButtonHighlights() {
-            document.getElementById('btn-eq').classList.remove('active');
-            document.getElementById('btn-low').classList.remove('active');
-            document.getElementById('btn-high').classList.remove('active');
+            document.querySelectorAll('.cases-grid button').forEach(b => b.classList.remove('active'));
         }
 
         function setCase(caseId, v) {
             slider.value = v;
             updatePhysics(v);
-            updateExplanation(caseId);
             clearButtonHighlights();
             document.getElementById('btn-' + caseId).classList.add('active');
         }
@@ -326,198 +421,358 @@
             updatePhysics(parseFloat(e.target.value), true);
         });
 
-        // ---- Clases de Partículas ----
-        class Particle {
-            constructor(startX, startY, targetY) {
-                this.x = startX; this.y = startY; this.targetY = targetY; 
-                this.speedX = -Math.random() * 2 - 1.5; 
-                this.recombining = false; this.recombined = false;
+        /* ---------- Geometría del diagrama ---------- */
+        // Ancho de la zona de deplexión relativo al equilibrio: W ∝ √(Vbi − V)
+        const depletionFactor = v => Math.sqrt(Math.max(0.02, (VBI - v) / VBI));
+
+        function layout(v) {
+            const padL = 26, padR = 26;
+            const top = 58, bottom = height - 92;       // franja de energías
+            const xc = width / 2;
+            const W0 = 0.2 * (width - padL - padR);
+            const Wd = W0 * depletionFactor(v);
+            const xp = xc - Wd / 2, xn = xc + Wd / 2;  // bordes de la zona de deplexión
+            const Ldiff = 0.12 * width;               // longitud de difusión (para los cuasi-niveles)
+            const eBottom = Math.min(-1.62, EC_P - (VBI - v) - EG - 0.3);   // se amplía solo en inversa
+            const yOf = E => top + (E_TOP - E) / (E_TOP - eBottom) * (bottom - top);
+            const barrier = VBI - v;
+            const ecN = EC_P - barrier;
+            // Perfil de la banda dentro de la zona de deplexión: dos parábolas (carga uniforme a cada lado)
+            const ec = x => {
+                if (x <= xp) return EC_P;
+                if (x >= xn) return ecN;
+                const u = (x - xp) / (xn - xp);
+                const f = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+                return EC_P - barrier * f;
+            };
+            const ev = x => ec(x) - EG;
+            // Cuasi-niveles de Fermi: se separan en qV en la zona de deplexión y se juntan en una longitud de difusión
+            const efp = x => x <= xn ? 0 : v + (0 - v) * Math.exp(-(x - xn) / Ldiff);
+            const efn = x => x >= xp ? v : 0 + (v - 0) * Math.exp(-(xp - x) / Ldiff);
+            return { padL, padR, top, bottom, xc, W0, Wd, xp, xn, Ldiff, yOf, ec, ev, efp, efn, barrier, ecN, left: padL, right: width - padR };
+        }
+
+        /* ---------- Partículas ---------- */
+        const rand = (a, b) => a + Math.random() * (b - a);
+
+        // Electrones y huecos mayoritarios "en reposo" (se agitan térmicamente)
+        function seedMajority() {
+            majority = [];
+            for (let i = 0; i < 9; i++) majority.push({ type: 'e', fx: rand(0.05, 0.95), dE: rand(0.04, 0.16), ph: rand(0, 6.28) });
+            for (let i = 0; i < 9; i++) majority.push({ type: 'h', fx: rand(0.05, 0.95), dE: rand(0.04, 0.16), ph: rand(0, 6.28) });
+        }
+        seedMajority();
+
+        class Carrier {
+            // type 'e' viaja por Ec (+dE) ; 'h' viaja por Ev (−dE). dir: −1 izquierda, +1 derecha
+            constructor(type, x, dir, targetX, sweep = false) {
+                this.type = type; this.x = x; this.dir = dir; this.targetX = targetX; this.sweep = sweep;
+                this.dE = rand(0.03, 0.09);
+                this.speed = rand(130, 190);     // px/s
+                this.state = 'move';             // 'move' → 'fall' (recombinación) → fin
+                this.fallE = 0; this.done = false;
             }
-            update(pEcY, pEvY, transitionX) {
-                if (!this.recombining) {
-                    this.x += this.speedX;
-                    if (this.x < transitionX && Math.random() < 0.08) {
-                        this.recombining = true; this.targetY = pEvY; 
+            update(dt, L) {
+                if (this.state === 'move') {
+                    this.x += this.dir * this.speed * dt;
+                    if (this.sweep) {           // inversa: el campo arrastra al portador minoritario y sale por el otro lado
+                        if (this.x > L.right || this.x < L.left) this.done = true;
+                        return;
+                    }
+                    if ((this.dir < 0 && this.x <= this.targetX) || (this.dir > 0 && this.x >= this.targetX)) {
+                        this.state = 'fall';
+                        this.fallE = L.ec(this.x) + 0.05;     // el electrón (propio o del otro lado) parte desde Ec
                     }
                 } else {
-                    this.y += 5; this.x += this.speedX * 0.2; 
-                    if (this.y >= this.targetY) {
-                        this.recombined = true;
-                        photons.push(new Photon(this.x, this.y));
+                    this.fallE -= 4.5 * dt;                   // cae hacia Ev
+                    if (this.fallE <= L.ev(this.x)) {
+                        this.done = true;
+                        photons.push(new Photon(this.x, L.yOf(L.ev(this.x) + EG / 2)));
+                        flashes.push({ x: this.x, y: L.yOf(L.ev(this.x)), life: 1 });
                     }
                 }
             }
-            draw() {
-                ctx.beginPath(); ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
-                ctx.fillStyle = '#3b82f6'; ctx.fill();
-                ctx.shadowBlur = 10; ctx.shadowColor = '#3b82f6';
+            draw(L) {
+                if (this.type === 'e' || this.state === 'fall') {
+                    const E = this.state === 'fall' ? this.fallE : L.ec(this.x) + this.dE;
+                    drawElectron(this.x, L.yOf(E));
+                }
+                if (this.type === 'h') {
+                    drawHole(this.x, L.yOf(L.ev(this.x) - this.dE));
+                } else if (this.state === 'fall') {
+                    drawHole(this.x, L.yOf(L.ev(this.x) - 0.05));  // el hueco que lo espera
+                }
             }
         }
 
         class Photon {
             constructor(x, y) {
-                this.x = x; this.y = y; this.speed = Math.random() * 2 + 2;
-                this.life = 1.0; this.angle = Math.random() * Math.PI*2;
+                this.x = x; this.y = y; this.speed = rand(110, 160);
+                this.life = 1.0; this.angle = rand(-Math.PI * 0.85, -Math.PI * 0.15);  // sale hacia arriba
             }
-            update() {
-                this.x += Math.cos(this.angle) * this.speed;
-                this.y += Math.sin(this.angle) * this.speed;
-                this.life -= 0.02;
+            update(dt) {
+                this.x += Math.cos(this.angle) * this.speed * dt;
+                this.y += Math.sin(this.angle) * this.speed * dt;
+                this.life -= 0.8 * dt;
             }
             draw() {
                 ctx.save(); ctx.globalAlpha = Math.max(0, this.life);
-                ctx.beginPath(); ctx.moveTo(this.x, this.y);
-                ctx.quadraticCurveTo(this.x + 4, this.y - 8, this.x + 8, this.y);
-                ctx.quadraticCurveTo(this.x + 12, this.y + 8, this.x + 16, this.y);
+                ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+                ctx.beginPath(); ctx.moveTo(-16, 0);
+                for (let i = -16; i <= 0; i++) ctx.lineTo(i, Math.sin(i * 0.8) * 4);
                 ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
-                ctx.shadowBlur = 15; ctx.shadowColor = '#facc15';
+                ctx.shadowBlur = 12; ctx.shadowColor = '#facc15';
                 ctx.stroke(); ctx.restore();
             }
         }
 
-        function drawArrowWithText(x, y1, y2, text, color, alignText='left') {
-            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x - 4, y1 + 6); ctx.lineTo(x + 4, y1 + 6); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - 4, y2 - 6); ctx.lineTo(x + 4, y2 - 6); ctx.fill();
-            ctx.font = '12px sans-serif'; ctx.textAlign = alignText; ctx.textBaseline = 'middle';
-            let textX = alignText === 'left' ? x + 10 : x - 10;
-            ctx.fillText(text, textX, (y1 + y2) / 2);
+        function drawElectron(x, y) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#3b82f6'; ctx.shadowBlur = 10; ctx.shadowColor = '#3b82f6'; ctx.fill();
+            ctx.restore();
+        }
+        function drawHole(x, y) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.shadowBlur = 8; ctx.shadowColor = '#f43f5e'; ctx.stroke();
+            ctx.restore();
         }
 
-        // ---- Loop Principal de Dibujo ----
-        function drawScene() {
+        /* ---------- Dibujo ---------- */
+        function drawArrowWithText(x, y1, y2, text, color, alignText = 'left', glow = false) {
+            if (Math.abs(y2 - y1) < 4) return;
+            ctx.save();
+            if (glow) { ctx.shadowBlur = 10 + 6 * Math.sin(time * 5); ctx.shadowColor = color; }
+            ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.5;
+            const d = y2 > y1 ? 1 : -1;
+            ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x - 4, y1 + 6 * d); ctx.lineTo(x + 4, y1 + 6 * d); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(x, y2); ctx.lineTo(x - 4, y2 - 6 * d); ctx.lineTo(x + 4, y2 - 6 * d); ctx.fill();
+            ctx.font = '600 12px sans-serif'; ctx.textAlign = alignText; ctx.textBaseline = 'middle';
+            ctx.fillText(text, alignText === 'left' ? x + 9 : x - 9, (y1 + y2) / 2);
+            ctx.restore();
+        }
+
+        function drawBand(L, fn, color, width = 3, glow = false) {
+            ctx.save();
+            if (glow) { ctx.shadowBlur = 10 + 6 * Math.sin(time * 5); ctx.shadowColor = color; }
+            ctx.beginPath();
+            for (let x = L.left; x <= L.right; x += 2) { const y = L.yOf(fn(x)); x === L.left ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+            ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawDashed(L, fn, color, x0, x1, glow = false) {
+            ctx.save();
+            if (glow) { ctx.shadowBlur = 10 + 6 * Math.sin(time * 5); ctx.shadowColor = color; }
+            ctx.setLineDash([8, 7]); ctx.beginPath();
+            for (let x = x0; x <= x1; x += 2) { const y = L.yOf(fn(x)); x === x0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+            ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+        }
+
+        function label(text, x, y, color, align = 'left', font = '13px sans-serif') {
+            ctx.fillStyle = color; ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+            ctx.fillText(text, x, y);
+        }
+
+        function drawScene(L, step, interactive) {
+            const show = k => interactive || step >= SHOW[k];
+            const isNew = k => !interactive && step === SHOW[k];   // lo recién explicado brilla
+            const pulse = 0.5 + 0.5 * Math.sin(time * 5);
+
+            if (step === 0 && !interactive) {
+                // Lienzo en blanco: ejes de lectura
+                ctx.strokeStyle = '#475569'; ctx.fillStyle = '#475569'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(L.left + 6, L.bottom); ctx.lineTo(L.left + 6, L.top); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(L.left + 6, L.top - 2); ctx.lineTo(L.left + 1, L.top + 8); ctx.lineTo(L.left + 11, L.top + 8); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(L.left + 6, L.bottom); ctx.lineTo(L.right, L.bottom); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(L.right + 2, L.bottom); ctx.lineTo(L.right - 8, L.bottom - 5); ctx.lineTo(L.right - 8, L.bottom + 5); ctx.fill();
+                label('Energía del electrón', L.left + 16, L.top + 12, '#94a3b8');
+                label('Posición x', L.right, L.bottom + 20, '#94a3b8', 'right');
+                return;
+            }
+
+            // 1. Regiones p y n
+            if (show('regions')) {
+                const a = isNew('regions') ? 0.08 + 0.06 * pulse : 0.06;
+                ctx.fillStyle = `rgba(244, 63, 94, ${a})`; ctx.fillRect(L.left, 0, L.xp - L.left, height);
+                ctx.fillStyle = `rgba(59, 130, 246, ${a})`; ctx.fillRect(L.xn, 0, L.right - L.xn, height);
+                label('Tipo p', (L.left + L.xp) / 2, 28, '#fda4af', 'center', 'bold 15px sans-serif');
+                label('Tipo n', (L.xn + L.right) / 2, 28, '#93c5fd', 'center', 'bold 15px sans-serif');
+                label('muchos huecos', (L.left + L.xp) / 2, 44, '#94a3b8', 'center', '11px sans-serif');
+                label('muchos electrones', (L.xn + L.right) / 2, 44, '#94a3b8', 'center', '11px sans-serif');
+            }
+
+            // 2. Zona de deplexión: iones fijos y campo eléctrico
+            if (show('depletion')) {
+                const glow = isNew('depletion');
+                ctx.fillStyle = `rgba(148, 163, 184, ${glow ? 0.1 + 0.08 * pulse : 0.09})`;
+                ctx.fillRect(L.xp, 0, L.Wd, height);
+                label('Zona de', L.xc, 22, '#94a3b8', 'center', '12px sans-serif');
+                label('Deplexión', L.xc, 36, '#94a3b8', 'center', '12px sans-serif');
+                // iones: ⊖ (aceptores) en el lado p, ⊕ (donores) en el lado n
+                const yIons = height - 62, n = Math.max(1, Math.round(L.Wd / 2 / 18));
+                for (let i = 0; i < n; i++) {
+                    const fx = (i + 0.5) / n;
+                    ion(L.xp + fx * L.Wd / 2, yIons, '−', '#f43f5e');
+                    ion(L.xc + fx * L.Wd / 2, yIons, '+', '#3b82f6');
+                }
+                // campo eléctrico (de + a −: apunta hacia el lado p)
+                const ya = height - 38, half = Math.min(L.Wd / 2 - 6, 60);
+                if (half > 8) {
+                    ctx.strokeStyle = '#cbd5e1'; ctx.fillStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(L.xc + half, ya); ctx.lineTo(L.xc - half, ya); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(L.xc - half - 2, ya); ctx.lineTo(L.xc - half + 7, ya - 4); ctx.lineTo(L.xc - half + 7, ya + 4); ctx.fill();
+                }
+                label('campo ℰ', L.xc, height - 18, '#cbd5e1', 'center', '12px sans-serif');
+            }
+
+            // 3. Bandas de energía
+            if (show('bands')) {
+                const glow = isNew('bands');
+                drawBand(L, L.ec, '#cbd5e1', 3, glow);
+                drawBand(L, L.ev, '#cbd5e1', 3, glow);
+                label('Ec', L.left + 4, L.yOf(EC_P) - 8, '#e2e8f0', 'left', 'bold 13px sans-serif');
+                label('Ev', L.left + 4, L.yOf(EV_P) + 18, '#e2e8f0', 'left', 'bold 13px sans-serif');
+                label('Ec', L.right - 4, L.yOf(L.ecN) - 8, '#e2e8f0', 'right', 'bold 13px sans-serif');
+                label('Ev', L.right - 4, L.yOf(L.ecN - EG) + 18, '#e2e8f0', 'right', 'bold 13px sans-serif');
+                const xg = L.left + Math.min(70, (L.xp - L.left) * 0.35);
+                drawArrowWithText(xg, L.yOf(EC_P) + 3, L.yOf(EV_P) - 3, width < 640 ? 'Eg' : `Eg = ${EG} eV`, '#94a3b8', 'left', glow);
+            }
+
+            // 4. Nivel de Fermi (uno solo en equilibrio; dos cuasi-niveles con voltaje)
+            if (show('fermi')) {
+                const split = Math.abs(shownV) > 0.02;
+                const glowF = isNew('fermi'), glowQ = isNew('bias');
+                if (!split) {
+                    drawDashed(L, () => 0, '#94a3b8', L.left, L.right, glowF);
+                    label('Ef', L.right - 4, L.yOf(0) + 16, '#cbd5e1', 'right', 'bold 13px sans-serif');
+                    label('Ef', L.left + 34, L.yOf(0) - 7, '#cbd5e1', 'left', 'bold 13px sans-serif');
+                } else {
+                    drawDashed(L, L.efp, '#fb7185', L.left, L.right, glowQ);
+                    drawDashed(L, L.efn, '#60a5fa', L.left, L.right, glowQ);
+                    label('EFp', L.left + 34, L.yOf(0) - 7, '#fb7185', 'left', 'bold 13px sans-serif');
+                    label('EFn', L.right - 4, L.yOf(shownV) + 16, '#60a5fa', 'right', 'bold 13px sans-serif');
+                    // separación qV, dibujada en la zona de deplexión
+                    drawArrowWithText(L.xc - 4, L.yOf(shownV), L.yOf(0), width < 640 ? `qV = ${shownV.toFixed(2)}` : `qV = ${shownV.toFixed(2)} eV`, '#facc15', 'right', glowQ);
+                }
+            }
+
+            // 5. Barrera de potencial q(Vbi − V), medida en el borde n
+            if (show('barrier')) {
+                const glow = isNew('barrier') || isNew('bias');
+                const xb = Math.min(L.right - 70, L.xn + 34);
+                ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(L.xp, L.yOf(EC_P)); ctx.lineTo(xb + 6, L.yOf(EC_P)); ctx.stroke(); ctx.restore();
+                const name = Math.abs(shownV) < 0.02 ? 'qVbi' : 'q(Vbi − V)';
+                const txt = width < 640 ? `${L.barrier.toFixed(2)} eV` : `${name} = ${L.barrier.toFixed(2)} eV`;
+                drawArrowWithText(xb, L.yOf(EC_P), L.yOf(L.ecN), txt, '#f43f5e', 'left', glow);
+            }
+        }
+
+        function ion(x, y, sign, color) {
+            ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2);
+            ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = color; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(sign, x, y + 0.5); ctx.textBaseline = 'alphabetic';
+        }
+
+        function stepCarriers(L, dt) {
+            // Mayoritarios: se agitan cerca de su banda, dentro de su región neutra
+            for (const m of majority) {
+                m.ph += dt * rand(1.5, 2.5);
+                const x = m.type === 'e' ? L.xn + m.fx * (L.right - L.xn) : L.left + m.fx * (L.xp - L.left);
+                const jx = Math.sin(m.ph) * 4, jy = Math.cos(m.ph * 1.3) * 0.015;
+                if (m.type === 'e') drawElectron(x + jx, L.yOf(L.ecN + m.dE + jy));
+                else drawHole(x + jx, L.yOf(EV_P - m.dE - jy));
+            }
+
+            // Inyección: tasa proporcional a la corriente (directa) o corriente de saturación (inversa)
+            const I = currentOf(shownV);
+            if (shownV > 0.05) {
+                const rate = Math.min(18, 3 * I);                // portadores por segundo
+                spawnAccE += rate * dt; spawnAccH += 0.6 * rate * dt;
+                while (spawnAccE >= 1) { spawnAccE -= 1; particles.push(new Carrier('e', L.xn + rand(0.15, 0.9) * (L.right - L.xn), -1, L.xp - rand(0.1, 1.4) * L.Ldiff)); }
+                while (spawnAccH >= 1) { spawnAccH -= 1; particles.push(new Carrier('h', L.left + rand(0.1, 0.85) * (L.xp - L.left), +1, L.xn + rand(0.1, 1.4) * L.Ldiff)); }
+            } else if (shownV < -0.05) {
+                spawnAccRev += 0.45 * dt;                         // muy pocos: corriente inversa de saturación
+                while (spawnAccRev >= 1) {
+                    spawnAccRev -= 1;
+                    // electrón minoritario del lado p cae "colina abajo" hacia n; hueco minoritario del lado n sube hacia p
+                    particles.push(Math.random() < 0.5 ? new Carrier('e', L.xp - rand(5, 40), +1, 0, true) : new Carrier('h', L.xn + rand(5, 40), -1, 0, true));
+                }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update(dt, L); p.draw(L);
+                if (p.done || p.x < L.left - 10 || p.x > L.right + 10) particles.splice(i, 1);
+            }
+            for (let i = flashes.length - 1; i >= 0; i--) {
+                const f = flashes[i]; f.life -= 2.5 * dt;
+                ctx.save(); ctx.globalAlpha = Math.max(0, f.life) * 0.7; ctx.fillStyle = '#facc15';
+                ctx.beginPath(); ctx.arc(f.x, f.y, 6 + (1 - f.life) * 12, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+                if (f.life <= 0) flashes.splice(i, 1);
+            }
+            for (let i = photons.length - 1; i >= 0; i--) {
+                const ph = photons[i]; ph.update(dt); ph.draw();
+                if (ph.life <= 0) photons.splice(i, 1);
+            }
+        }
+
+        /* ---------- Curva I–V ---------- */
+        function drawIV() {
+            const w = ivCanvas.clientWidth, h = ivCanvas.clientHeight;
+            if (!w || !h) return;
+            ivCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ivCtx.clearRect(0, 0, w, h);
+            const L = 30, R = w - 6, T = 6, B = h - 18, IMAX = 20;
+            const X = v => L + (v - V_MIN) / (V_MAX - V_MIN) * (R - L);
+            const Y = i => B - (Math.max(-1, Math.min(IMAX, i)) + 1) / (IMAX + 1) * (B - T);
+            ivCtx.font = '10px sans-serif'; ivCtx.lineWidth = 1;
+            ivCtx.strokeStyle = '#334155';
+            ivCtx.beginPath(); ivCtx.moveTo(L, Y(0)); ivCtx.lineTo(R, Y(0)); ivCtx.moveTo(X(0), T); ivCtx.lineTo(X(0), B); ivCtx.stroke();
+            ivCtx.fillStyle = '#64748b'; ivCtx.textAlign = 'right';
+            ivCtx.fillText('20', L - 4, Y(20) + 4); ivCtx.fillText('0', L - 4, Y(0) + 4);
+            ivCtx.textAlign = 'center';
+            for (const v of [-1, 0, 1]) ivCtx.fillText(v === -1 ? '−1' : String(v), X(v), B + 13);
+            ivCtx.textAlign = 'left'; ivCtx.fillText('I (mA)', L + 3, T + 9);
+            ivCtx.textAlign = 'right'; ivCtx.fillText('V', R, B + 13);
+            ivCtx.beginPath(); ivCtx.strokeStyle = '#4ade80'; ivCtx.lineWidth = 2;
+            for (let i = 0; i <= 120; i++) { const v = V_MIN + (V_MAX - V_MIN) * i / 120; const x = X(v), y = Y(currentOf(v)); i ? ivCtx.lineTo(x, y) : ivCtx.moveTo(x, y); }
+            ivCtx.stroke();
+            const v = appMode === 'interactive' ? voltage : shownV;
+            ivCtx.beginPath(); ivCtx.arc(X(v), Y(currentOf(v)), 5, 0, Math.PI * 2);
+            ivCtx.fillStyle = '#facc15'; ivCtx.fill();
+            ivCtx.strokeStyle = '#0f172a'; ivCtx.lineWidth = 1.5; ivCtx.stroke();
+        }
+
+        /* ---------- Bucle principal (independiente de los Hz del monitor) ---------- */
+        let last = performance.now();
+        function loop(now) {
+            const dt = Math.min((now - last) / 1000, 0.05); last = now;
+            time += dt;
+            // el voltaje dibujado sigue al elegido con una transición suave
+            shownV += (voltage - shownV) * (1 - Math.exp(-dt * 4));
+            if (Math.abs(voltage - shownV) < 1e-4) shownV = voltage;
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, width, height);
-            ctx.shadowBlur = 0;
-
-            const padX = width * 0.1;
-            const pSideW = width * 0.35;
-            const depW = width * 0.15;
-            const nSideW = width * 0.35;
-            
-            const midP = padX + pSideW/2;
-            const midDep = padX + pSideW + depW/2;
-            const midN = padX + pSideW + depW + nSideW/2;
-
-            const baseEcP = height * 0.25;
-            const baseEvP = height * 0.65;
-            
-            // Si estamos en la intro, forzamos voltaje 0 para mostrar el equilibrio
-            const currentVoltage = (appMode === 'intro') ? 0 : voltage;
-            const voltageOffset = currentVoltage * (height * 0.22); 
-            
-            const baseEcN = height * 0.45 - voltageOffset;
-            const baseEvN = height * 0.85 - voltageOffset;
-
-            const efP = height * 0.60;
-            const efN = height * 0.60 - voltageOffset;
-
-            // Determinar qué dibujar basado en el modo y el paso
-            let drawRegions = appMode === 'interactive' || currentIntroStep >= 1;
-            let drawDepletion = appMode === 'interactive' || currentIntroStep >= 2;
-            let drawBands = appMode === 'interactive' || currentIntroStep >= 3;
-            let drawFermi = appMode === 'interactive' || currentIntroStep >= 4;
-            let drawLabels = appMode === 'interactive' || currentIntroStep >= 5;
-
-            // 1. Regiones P y N
-            if (drawRegions) {
-                ctx.fillStyle = 'rgba(244, 63, 94, 0.05)'; // P-side
-                ctx.fillRect(padX, 0, pSideW, height);
-                ctx.fillStyle = 'rgba(59, 130, 246, 0.05)'; // N-side
-                ctx.fillRect(padX + pSideW + depW, 0, nSideW, height);
-
-                ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('p-type', midP, height - 30);
-                ctx.fillText('n-type', midN, height - 30);
+            if (width > 0 && height > 0) {
+                const interactive = appMode === 'interactive';
+                const L = layout(shownV);
+                drawScene(L, currentIntroStep, interactive);
+                if (interactive || currentIntroStep >= SHOW.carriers) stepCarriers(L, dt);
             }
-
-            // 2. Zona de Deplexión
-            if (drawDepletion) {
-                ctx.fillStyle = 'rgba(148, 163, 184, 0.08)'; 
-                ctx.fillRect(padX + pSideW, 0, depW, height);
-                ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('Zona de', midDep, height - 45);
-                ctx.fillText('Deplexión', midDep, height - 30);
-            }
-
-            function drawBandPath(yP, yN, color) {
-                ctx.beginPath();
-                ctx.moveTo(padX, yP);
-                ctx.lineTo(padX + pSideW, yP);
-                ctx.lineTo(padX + pSideW + depW, yN);
-                ctx.lineTo(padX + pSideW + depW + nSideW, yN);
-                ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
-            }
-
-            // 3. Bandas de Energía
-            if (drawBands) {
-                drawBandPath(baseEcP, baseEcN, '#cbd5e1');
-                ctx.textAlign = 'left'; ctx.font = '14px sans-serif'; ctx.fillStyle = '#cbd5e1';
-                ctx.fillText('Ec (Banda de Conducción)', padX + pSideW + depW + nSideW + 15, baseEcN + 5);
-                
-                drawBandPath(baseEvP, baseEvN, '#cbd5e1');
-                ctx.fillText('Ev (Banda de Valencia)', padX + pSideW + depW + nSideW + 15, baseEvN + 5);
-                
-                if(drawLabels) {
-                    drawArrowWithText(padX + 25, baseEcP, baseEvP, 'Bandgap (Eg)', '#64748b', 'left');
-                }
-            }
-
-            // 4. Nivel de Fermi
-            if (drawFermi) {
-                ctx.setLineDash([8, 8]);
-                ctx.beginPath(); ctx.moveTo(padX, efP); ctx.lineTo(padX + pSideW + depW/2, efP);
-                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(padX + pSideW + depW/2, efN); ctx.lineTo(padX + pSideW + depW + nSideW, efN);
-                ctx.stroke();
-                ctx.setLineDash([]); 
-
-                // Etiqueta de Fermi (se mueve con el lado n si es interactivo)
-                ctx.fillStyle = '#94a3b8';
-                ctx.fillText('Ef (Nivel de Fermi)', padX + pSideW + depW + nSideW + 15, efN + 4);
-            }
-
-            // 5. Etiquetas de Barrera
-            if (drawLabels) {
-                if (Math.abs(baseEcP - baseEcN) > 2) {
-                    drawArrowWithText(midDep, baseEcP, baseEcN, 'Barrera', '#f43f5e', 'left');
-                }
-            }
-
-            // Animación de Partículas (Solo en modo interactivo)
-            if (appMode === 'interactive') {
-                const currentProbability = (Math.exp(voltage * 4) - 1) * 0.015; 
-                
-                if (voltage > 0.05 && Math.random() < currentProbability) {
-                    particles.push(new Particle(
-                        padX + pSideW + depW + nSideW, 
-                        baseEcN - 8 + (Math.random()*16 - 8),
-                        baseEvP
-                    ));
-                }
-
-                const transitionX = padX + pSideW + depW * 0.3;
-
-                for (let i = particles.length - 1; i >= 0; i--) {
-                    let p = particles[i];
-                    p.update(baseEcP, baseEvP, transitionX);
-                    p.draw();
-                    if (p.recombined || p.x < padX) { particles.splice(i, 1); }
-                }
-
-                for (let i = photons.length - 1; i >= 0; i--) {
-                    let ph = photons[i];
-                    ph.update();
-                    ph.draw();
-                    if (ph.life <= 0) { photons.splice(i, 1); }
-                }
-            }
-
-            requestAnimationFrame(drawScene);
+            requestAnimationFrame(loop);
         }
 
         // Iniciar
-        drawScene();
+        resizeCanvas();
+        updateIntroUI();
+        updatePhysics(0);
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>
